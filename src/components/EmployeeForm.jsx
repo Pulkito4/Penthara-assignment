@@ -17,6 +17,7 @@ const EmployeeForm = ({ isOpen, setIsOpen, onSave, employeeToEdit }) => {
 		role: "",
 		department: "",
 	});
+	const [validationError, setValidationError] = useState("");
 
 	const isEditMode = Boolean(employeeToEdit);
 
@@ -32,6 +33,7 @@ const EmployeeForm = ({ isOpen, setIsOpen, onSave, employeeToEdit }) => {
 			// Reset for 'Add' mode
 			setFormData({ name: "", role: "", department: "" });
 		}
+		setValidationError("");
 	}, [employeeToEdit, isEditMode]);
 
 	// Handle changes to any form field
@@ -41,12 +43,29 @@ const EmployeeForm = ({ isOpen, setIsOpen, onSave, employeeToEdit }) => {
 			...prevData,
 			[id]: value,
 		}));
+		if (validationError) {
+			setValidationError("");
+		}
 	};
 
 	// Handle the form submission
 	const handleSubmit = (e) => {
 		e.preventDefault();
-		onSave(formData);
+		const trimmedData = {
+			name: formData.name.trim(),
+			role: formData.role.trim(),
+			department: formData.department.trim(),
+		};
+		const hasEmptyField = Object.values(trimmedData).some(
+			(field) => field === ""
+		);
+		if (hasEmptyField) {
+			setValidationError(
+				"Please provide a value for each field before saving."
+			);
+			return;
+		}
+		onSave(trimmedData);
 	};
 
 	return (
@@ -101,6 +120,11 @@ const EmployeeForm = ({ isOpen, setIsOpen, onSave, employeeToEdit }) => {
 								required
 							/>
 						</div>
+						{validationError && (
+							<p className="col-span-4 text-sm text-destructive">
+								{validationError}
+							</p>
+						)}
 					</div>
 
 					<DialogFooter>

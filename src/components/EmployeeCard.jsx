@@ -14,12 +14,19 @@ const EmployeeCard = ({ employee, onEdit, onDelete }) => {
 		<Card className="flex flex-col justify-between">
 			<div>
 				<CardHeader>
-					<CardTitle>{employee.name}</CardTitle>
-					<CardDescription>{employee.role}</CardDescription>
+					<div className="flex items-start justify-between gap-2">
+						<div>
+							<CardTitle>{employee.name}</CardTitle>
+							<CardDescription>{employee.role}</CardDescription>
+						</div>
+						<span className="inline-flex items-center rounded-full bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">
+							{employee.department}
+						</span>
+					</div>
 				</CardHeader>
 				<CardContent>
 					<p className="text-sm text-muted-foreground">
-						{employee.department}
+						Employee ID: {employee.id}
 					</p>
 				</CardContent>
 			</div>

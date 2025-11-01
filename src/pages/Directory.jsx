@@ -36,10 +36,11 @@ function Directory() {
 		try {
 			const data = await getEmployees();
 			setEmployees(data);
+			setError(null);
 		} catch (err) {
 			setError(err.message);
 		} finally {
-			if (isLoading) setIsLoading(false);
+			setIsLoading(false);
 		}
 	};
 
@@ -47,6 +48,7 @@ function Directory() {
 		loadData();
 	}, []);
 
+	// handling name and department search in the same search bar instead of separate ones or having filters
 	const filteredEmployees = employees.filter(
 		(emp) =>
 			emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -72,6 +74,7 @@ function Directory() {
 			}
 			setIsModalOpen(false);
 			setEmployeeToEdit(null);
+			setError(null);
 			loadData();
 		} catch (err) {
 			console.error("Failed to save employee:", err);
@@ -88,6 +91,7 @@ function Directory() {
 		if (employeeToDelete) {
 			try {
 				await deleteEmployee(employeeToDelete);
+				setError(null);
 				loadData();
 			} catch (err) {
 				console.error("Failed to delete employee:", err);
@@ -103,15 +107,9 @@ function Directory() {
 		return <div className="text-center p-10">Loading employees...</div>;
 	}
 
-	if (error) {
-		return (
-			<div className="text-center text-red-500 p-10">Error: {error}</div>
-		);
-	}
-
 	return (
 		<div className="container mx-auto p-4 md:p-8">
-			<header className="mb-8">
+			<header className="mb-8 text-center">
 				<h1 className="text-3xl font-bold tracking-tight">
 					Employee Directory
 				</h1>
@@ -120,16 +118,47 @@ function Directory() {
 				</p>
 			</header>
 
-			<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-				<div className="sm:max-w-xs w-full">
-					<SearchBar
-						searchTerm={searchTerm}
-						setSearchTerm={setSearchTerm}
-					/>
+			{error && (
+				<div
+					role="alert"
+					className="mb-6 flex items-start justify-between gap-4 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+					<p className="leading-relaxed">{error}</p>
+					<div className="flex gap-2">
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => {
+								setIsLoading(true);
+								loadData();
+							}}>
+							Retry
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={() => setError(null)}>
+							Dismiss
+						</Button>
+					</div>
 				</div>
-				<Button onClick={handleAddNew} className="w-full sm:w-auto">
-					Add Employee
-				</Button>
+			)}
+
+			<div className="mb-8 rounded-lg border bg-card p-4 shadow-sm sticky top-0">
+				<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+					<div className="sm:max-w-xs w-full">
+						<SearchBar
+							searchTerm={searchTerm}
+							setSearchTerm={setSearchTerm}
+						/>
+					</div>
+					<Button onClick={handleAddNew} className="w-full sm:w-auto">
+						Add Employee
+					</Button>
+				</div>
+				<p className="mt-4 text-xs text-muted-foreground">
+					Showing {filteredEmployees.length} of {employees.length}{" "}
+					employees
+				</p>
 			</div>
 
 			<EmployeeList
@@ -167,9 +196,8 @@ function Directory() {
 			</AlertDialog>
 
 			<footer className="text-center text-sm text-muted-foreground mt-8 p-4 border-t">
-				<strong>Note:</strong> For an overview of the design choices
-				(like the in-memory service and use of modals), please see the
-				README.md file.
+				<strong>Note:</strong> For an overview of the
+				design/implementation choices, please see the README.md file.
 			</footer>
 		</div>
 	);

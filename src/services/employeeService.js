@@ -21,7 +21,7 @@ let employees = [
 	},
 	{
 		id: 4,
-		name: "Bruce Lee",
+		name: "Captain Kirk",
 		role: "Product Manager",
 		department: "Product",
 	},
@@ -60,8 +60,10 @@ export const getEmployees = async () => {
  */
 export const addEmployee = async (employeeData) => {
 	await delay(300);
-	// Find the highest current ID and add 1
-	const newId = Math.max(...employees.map((e) => e.id)) + 1;
+	// Find the highest current ID and add 1 or simply assign 1 if no employees exist
+	const newId = employees.length
+		? Math.max(...employees.map((e) => e.id)) + 1
+		: 1;
 	const newEmployee = { id: newId, ...employeeData };
 	employees.push(newEmployee);
 	return newEmployee;
