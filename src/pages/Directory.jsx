@@ -197,7 +197,7 @@ function Directory() {
 
 			<footer className="text-center text-sm text-muted-foreground mt-8 p-4 border-t">
 				<strong>Note:</strong> For an overview of the
-				design/implementation choices, please see the README.md file.
+				design/implementation choices and thought process, please see the README.md file.
 			</footer>
 		</div>
 	);
